@@ -1,0 +1,118 @@
+#-------------------------------------------------------------------------
+# AUTHOR: Grant Glaess
+# FILENAME: naive_bayes.py
+# SPECIFICATION: Naive Bayes classifier. Uses weather_training to train and then weather_test to test.
+# FOR: CS 4210- Assignment #2
+# TIME SPENT: 40 min
+#-----------------------------------------------------------*/
+
+#IMPORTANT NOTE: YOU ARE ALLOWED TO USE ANY PYTHON LIBRARY TO COMPLETE THIS PROGRAM
+
+#Importing some Python libraries
+from sklearn.naive_bayes import GaussianNB
+import pandas as pd
+
+dbTraining = []
+dbTest = []
+
+#Reading the training data using Pandas
+df = pd.read_csv('weather_training.csv')
+for _, row in df.iterrows():
+    dbTraining.append(row.tolist())
+
+#Transform the original training features to numbers and add them to the 4D array X.
+#For instance Sunny = 1, Overcast = 2, Rain = 3, X = [[3, 1, 1, 2], [1, 3, 2, 2], ...]]
+#--> add your Python code here
+X = []
+for row in dbTraining:
+    outlook = 0
+    if row[1] == 'Sunny':
+        outlook = 1
+    elif row[1] == 'Overcast':
+        outlook = 2
+    elif row[1] == 'Rain':
+        outlook = 3
+
+    temperature = 0
+    if row[2] == 'Hot':
+        temperature = 1
+    elif row[2] == 'Mild':
+        temperature = 2
+    elif row[2] == 'Cool':
+        temperature = 3
+
+    humidity = 0
+    if row[3] == 'High':
+        humidity = 1
+    elif row[3] == 'Normal':
+        humidity = 2
+
+    wind = 0
+    if row[4] == 'Weak':
+        wind = 1
+    elif row[4] == 'Strong':
+        wind = 2
+
+    X.append([outlook, temperature, humidity, wind])
+
+#Transform the original training classes to numbers and add them to the vector Y.
+#For instance Yes = 1, No = 2, so Y = [1, 1, 2, 2, ...]
+#--> add your Python code here
+Y = [1 if row[5] == 'Yes' else 2 for row in dbTraining]
+
+#Fitting the naive bayes to the data using smoothing
+#--> add your Python code here
+clf = GaussianNB()
+clf.fit(X, Y)
+
+#Reading the test data using Pandas
+df = pd.read_csv('weather_test.csv')
+for _, row in df.iterrows():
+    dbTest.append(row.tolist())
+
+#Printing the header os the solution
+#--> add your Python code here
+
+print("Outlook", "Temperature", "Humidity", "Windy", "Play Tennis", "Confidence")
+
+
+#Use your test samples to make probabilistic predictions. For instance: clf.predict_proba([[3, 1, 2, 1]])[0]
+#--> add your Python code here
+for row in dbTest:
+    testSample = []
+    if row[1] == 'Sunny':
+        outlook = 1
+    elif row[1] == 'Overcast':
+        outlook = 2
+    elif row[1] == 'Rain':
+        outlook = 3
+
+    if row[2] == 'Hot':
+        temperature = 1
+    elif row[2] == 'Mild':
+        temperature = 2
+    elif row[2] == 'Cool':
+        temperature = 3
+
+    if row[3] == 'High':
+        humidity = 1
+    elif row[3] == 'Normal':
+        humidity = 2
+
+    if row[4] == 'Weak':
+        wind = 1
+    elif row[4] == 'Strong':
+        wind = 2
+
+    testSample = [outlook, temperature, humidity, wind]
+    class_predicted = clf.predict([testSample])[0]
+    confidence = max(clf.predict_proba([testSample])[0])
+    if class_predicted == 1:
+        play_tennis = 'Yes'
+    else:
+        play_tennis = 'No'
+    if confidence >= 0.75:
+        print(row[0], row[1], row[2], row[3], play_tennis, confidence)
+
+
+
